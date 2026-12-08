@@ -1,33 +1,92 @@
-﻿var instructions = File.ReadAllText("input.txt");
+﻿using System.Text;
 
-char[] orderedInstructions = ['r', 'o', 'y', 'g', 'b', 'v'];
+namespace FulminatingFarmland;
 
-var distance = 0;
-for (var index = 0; index < instructions.Trim().Length; index++)
+internal static class Program
 {
-    var newInstruction = instructions[index];
-    if (index is 0)
-    {
-        if (newInstruction == 'r') continue;
+    private static readonly char[] OrderedInstructions = ['r', 'o', 'y', 'g', 'b', 'v'];
     
-        distance += orderedInstructions.IndexOf(newInstruction);
+    internal static int CalculateInstructionDistance(string instructionSet)
+    {
+        var distance = 0;
+        for (var index = 0; index < instructionSet.Trim().Length; index++)
+        {
+            var newInstruction = instructionSet[index];
+            if (index is 0)
+            {
+                if (newInstruction == 'r')
+                {
+                    distance += OrderedInstructions.Length;
+                };
+    
+                distance += OrderedInstructions.IndexOf(newInstruction);
 
-        continue;
+                continue;
+            }
+
+            var currentInstruction = instructionSet[index - 1];
+            if (OrderedInstructions.IndexOf(currentInstruction) < OrderedInstructions.IndexOf(newInstruction))
+            {
+                distance += (OrderedInstructions.IndexOf(newInstruction) - OrderedInstructions.IndexOf(currentInstruction));
+            }
+            else if (OrderedInstructions.IndexOf(currentInstruction) > OrderedInstructions.IndexOf(newInstruction))
+            {
+                distance +=  OrderedInstructions.Length - (OrderedInstructions.IndexOf(currentInstruction) - OrderedInstructions.IndexOf(newInstruction));
+            }
+            else
+            {
+                distance += OrderedInstructions.Length;
+            }
+        }
+
+        return distance;
     }
 
-    var currentInstruction = instructions[index - 1];
-    if (orderedInstructions.IndexOf(currentInstruction) < orderedInstructions.IndexOf(newInstruction))
+    internal static int CalculateMaximumDistance(string instructionSet)
     {
-        distance += (orderedInstructions.IndexOf(newInstruction) - orderedInstructions.IndexOf(currentInstruction));
-    }
-    else if (orderedInstructions.IndexOf(currentInstruction) > orderedInstructions.IndexOf(newInstruction))
-    {
-        distance +=  orderedInstructions.Length - (orderedInstructions.IndexOf(currentInstruction) - orderedInstructions.IndexOf(newInstruction));
-    }
-    else
-    {
-        distance += orderedInstructions.Length;
+        var usableInstructions = instructionSet
+            .Select(instruction => instruction)
+            .ToList();
+
+        var reprogrammedInstructions = new StringBuilder();
+
+        foreach (var _ in instructionSet)
+        {
+            if (usableInstructions.Remove('r'))
+            {
+                reprogrammedInstructions.Append('r');
+                continue;
+            }
+            else if (usableInstructions.Remove('v'))
+            {
+                reprogrammedInstructions.Append('v');
+                continue;
+            }
+            else if (usableInstructions.Remove('b'))
+            {
+                reprogrammedInstructions.Append('b');
+                continue;
+            }
+            else if (usableInstructions.Remove('g'))
+            {
+                reprogrammedInstructions.Append('g');
+                continue;
+            }
+            else if (usableInstructions.Remove('y'))
+            {
+                reprogrammedInstructions.Append('y');
+                continue;
+            }
+            else if (usableInstructions.Remove('o'))
+            {
+                reprogrammedInstructions.Append('o');
+                continue;
+            }
+        }
+
+        var value = reprogrammedInstructions.ToString();
+        Console.WriteLine(value);
+
+        return CalculateInstructionDistance(value);
     }
 }
-
-Console.WriteLine(distance);
